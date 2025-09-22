@@ -13,7 +13,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false)
@@ -22,7 +22,7 @@ export default function LoginPage() {
     e.preventDefault();
 
     // Example: check empty (replace this with your login logic)
-    if (!email || !password) {
+    if (!username || !password) {
       setError("Please enter both email and password");
       return;
     }
@@ -31,32 +31,34 @@ export default function LoginPage() {
 
     const res = await signIn('credentials', {
       redirect: false,
-      email,
+      email: username,
       password
     })
     setIsLoading(false)
     if (res.error) {
-      setError("Invalid email or password")
+      setError("Invalid username or password")
     } else {
       router.push('/client')
     }
   };
   return (
-    <Box color={'white'} as="form" onSubmit={handleSubmit} m={'auto'} width={'full'} display="flex" alignItems="center" justifyContent="center" flexDirection={'column'}>
-      <Box bg="transparent" p={8} mb={'3'} rounded="xl" shadow="xl" border={'1px solid gray'} borderColor={'gray'} w="full">
+    <Box color={'black'} as="form" onSubmit={handleSubmit} m={'auto'} width={'full'} display="flex" alignItems="center" justifyContent="center" flexDirection={'column'}>
+      <Box bg="white" p={8} mb={'3'} rounded="xl" shadow="xl" border={'1px solid gray'} borderColor={'gray'} w="full">
         <Box p={'6'} rounded={'lg'} display={'flex'} justifyContent={'center'} alignContent={'center'}>
-          <img src="/img/logo_large.png" style={{ width: '200px' }} />
+          <Heading fontWeight="bold" fontSize="24px" display="flex" gap="2">
+            <Text color="blue.400">Zahra</Text> Laundry
+          </Heading>
         </Box>
         <VStack spacing={8} width={'full'}>
           {error && <Text color="red.500">{error}</Text>}
 
-          <Box width={'full'} color={'white'}>
-            <FormLabel>Email</FormLabel>
+          <Box width={'full'}>
+            <FormLabel>Username</FormLabel>
             <Input
-              type="email"
-              placeholder="Masukkan email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              type="text"
+              placeholder="Masukkan username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
               w="full"
               border={'1px solid gray'}
               p={'1'}
@@ -79,9 +81,9 @@ export default function LoginPage() {
         </VStack>
       </Box>
       <Box width={'full'} mb={'3'}>
-        <Text>Belum memiliki akun ? <Span color={'red.600'}><Link href={'/auth/register'}>Daftar</Link></Span></Text>
+        <Text>Belum memiliki akun ? <Span color={'blue.400'}><Link href={'/auth/register'}>Daftar</Link></Span></Text>
       </Box>
-      <Button loading={isLoading} backgroundColor={'gray.100'} color={'black'} onClick={handleSubmit} w="full" rounded={'lg'}>
+      <Button loading={isLoading} backgroundColor={'blue.400'} color={'white'} onClick={handleSubmit} w="full" rounded={'lg'}>
         Login
       </Button>
     </Box>

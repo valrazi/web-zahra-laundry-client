@@ -4,82 +4,63 @@ import DialogSubmit from "@/components/ui/molecules/Dialog";
 import Empty from "@/components/ui/molecules/Empty";
 import Loading from "@/components/ui/molecules/Loading";
 import { FormLabel } from "@chakra-ui/form-control";
-import { Button, Flex, Heading, Input, Text } from "@chakra-ui/react";
+import { Button, FileUpload, Flex, Float, Heading, Input, Text } from "@chakra-ui/react";
 import axios from "axios";
 import dayjs from "dayjs";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { NumberInput } from "@chakra-ui/react"
+import StringUtils from "@/utils/string";
+import FileUploadList from "@/components/ui/molecules/FilePreview";
+import { LuFileImage, LuX } from "react-icons/lu";
 
 export default function ClientHomepage() {
-    const today = dayjs().format("YYYY-MM-DD");
 
     const { data: session, status } = useSession();
     const router = useRouter();
-    const [staffs, setStaffs] = useState([])
     const [service, setService] = useState()
-    const [staff, setStaff] = useState()
-    const [date, setDate] = useState()
-    const [schedules, setSchedules] = useState([])
-    const [schedule, setSchedule] = useState()
+    const [weightKg, setWeightKg] = useState("0")
+    const [totalPrice, setTotalPrice] = useState(0)
+    const [transferProof, setTransferProof] = useState()
+    const [note, setNote] = useState()
     const [loading, setLoading] = useState(false)
     const [showModal, setShowModal] = useState(false)
 
-    const fetchStaffs = async () => {
-        try {
-            setLoading(true)
-            const data = await axios.get(`/api/staff`, {
-                params: {
-                    services: service
-                }
-            })
-            console.log(data.data);
-            setStaffs(data.data.staff)
-        } catch (error) {
-            console.log(error);
-            alert('GET Staff Failed')
-        } finally {
-            setLoading(false)
-        }
-    }
 
-    const fetchAvailableSchedule = async () => {
+    const submitCreateOrder = async () => {
         try {
             setLoading(true)
-            const data = await axios.get(`/api/schedule`, {
-                params: {
-                    services: service,
-                    staffId: staff,
-                    date
-                }
-            })
+            const formData = new FormData()
+            console.log(note);
+            formData.append('services', service)
+            formData.append('weight', weightKg)
+            formData.append('notes', note)
+            formData.append('transferProof', transferProof) //files that i got from input files[0]
+            const data = await axios.post(`/api/orders`, formData)
             console.log(data.data);
-            setSchedules(data.data.schedules)
-        } catch (error) {
-            console.log(error);
-            alert('GET Available Schedule Failed')
-        } finally {
-            setLoading(false)
-        }
-    }
-
-    const submitBookingReservation = async () => {
-        try {
-            setLoading(true)
-            const data = await axios.post(`/api/schedule`, {
-                services: service,
-                staffId: staff,
-                date,
-                schedule,
-            })
-            console.log(data.data);
-            alert('Booking Reservation Sukses')
+            alert('Create Order Sukses')
             router.push('/client/history')
         } catch (error) {
             console.log(error);
-            alert('POST Schedule Failed')
+            alert('POST Create Order Failed')
         } finally {
             setLoading(false)
+        }
+    }
+
+    const changeTotalPrice = (amountKg) => {
+        const amountInt = Number(amountKg)
+        switch (service) {
+            case 'cuci':
+                setTotalPrice(amountInt * 5000)
+                break;
+            case 'setrika':
+                setTotalPrice(amountInt * 4000)
+                break;
+            case 'express':
+                setTotalPrice(amountInt * 8000)
+                break;
         }
     }
 
@@ -93,25 +74,6 @@ export default function ClientHomepage() {
     }, [session, status, router]);
 
 
-    useEffect(() => {
-        if (service) {
-            setStaff(null)
-            fetchStaffs()
-        }
-    }, [service])
-
-    useEffect(() => {
-        if (staff) {
-            setDate(null)
-        }
-    }, [staff])
-
-    useEffect(() => {
-        if (date) {
-            setSchedule(null)
-            fetchAvailableSchedule()
-        }
-    }, [date])
 
     if (status === "loading") {
         return <p>Loading...</p>;
@@ -124,10 +86,10 @@ export default function ClientHomepage() {
 
             <Flex width={'full'} align={'center'} justify={'center'} direction={'column'}>
                 <Text fontSize={'12px'} color={'gray.500'}>
-                    Form Reservasi Mandiri
+                    Form Pemesanan Laundry
                 </Text>
                 <Heading fontSize={'24px'} fontWeight={'semibold'}>
-                    Booking Reservasi Anda
+                    Buat Pesanan Anda
                 </Heading>
 
                 <Flex width={'full'} direction={'column'} marginBottom={'4'}>
@@ -144,121 +106,130 @@ export default function ClientHomepage() {
                         }}>
 
                         <option value="" selected disabled>Pilih Layanan</option>
-                        <option value={'injury'}>Injury</option>
-                        <option value={'perform'}>Perform</option>
-                        <option value={'massage'}>Massage</option>
+                        <option value={'setrika'}>Setrika</option>
+                        <option value={'cuci'}>Cuci</option>
+                        <option value={'express`'}>Express</option>
                     </select>
                 </Flex>
 
                 {
                     service && (
-                        <Flex width={'full'} direction={'column'} marginBottom={'4'}>
-                            <FormLabel>
-                                {
-                                    (service && service == 'injury')
-                                        ? 'Daftar Dokter'
-                                        : 'Daftar Terapis'
-                                }
-                            </FormLabel>
-                            <select
-                                placeholder="Staff"
-                                value={staff}
-                                onChange={(e) => setStaff(e.target.value)}
-                                style={{
-                                    width: '100%',
-                                    padding: '8px',
-                                    border: '2px solid gray',
-                                    borderRadius: '6px',
-                                }}>
+                        <>
+                            <Flex width={'full'} direction={'column'} marginBottom={'4'}>
+                                <FormLabel>
+                                    Berat Baju (kg)
+                                </FormLabel>
+                                <NumberInput.Root
+                                    min="0"
+                                    value={weightKg}
+                                    onValueChange={(e) => {
+                                        console.log('triggred');
+                                        setWeightKg(e.value)
+                                        changeTotalPrice(e.value)
+                                    }}
+                                    style={{
+                                        width: '100%',
+                                        padding: '2px',
+                                        border: '2px solid gray',
+                                        borderRadius: '6px',
+                                    }}
+                                >
+                                    <NumberInput.Control />
+                                    <NumberInput.Input />
+                                </NumberInput.Root>
+                            </Flex>
 
-                                <option value="" selected disabled>Pilih Staff</option>
-                                {
-                                    staffs.map((s) => (
-                                        <option value={s.id} key={s.id}>{s.name}</option>
-                                    ))
-                                }
-                            </select>
-                        </Flex>
+                            <Flex width={'full'} direction={'column'} marginBottom={'4'}>
+                                <FormLabel>
+                                    Catatan
+                                </FormLabel>
+                                <Input
+                                    value={note}
+                                    onChange={(e) => {
+                                        setNote(e.target.value)
+                                    }}
+                                    style={{
+                                        width: '100%',
+                                        padding: '8px',
+                                        border: '2px solid gray',
+                                        borderRadius: '6px',
+                                    }}
+                                />
+                            </Flex>
+                        </>
                     )
                 }
 
                 {
-                    staff && (
-                        <Flex width={'full'} direction={'column'} marginBottom={'4'}>
-                            <FormLabel>
-                                Tanggal Reservasi
-                            </FormLabel>
-                            <Input
-                                type="date"
-                                placeholder="Pilih Tanggal"
-                                value={date}
-                                onChange={(e) => setDate(e.target.value)}
-                                w="full"
-                                border={'2px solid gray'}
-                                p={'2'}
-                                min={today}
-                            />
-                        </Flex>
-                    )
-                }
+                    totalPrice > 0 && (
+                        <>
+                            <Flex width={'full'} direction={'column'} marginBottom={'4'}>
+                                <Heading>
+                                    Total Harga: {StringUtils.formatToRupiah(totalPrice)}
+                                </Heading>
+                            </Flex>
+                            <DialogSubmit
+                                open={showModal}
+                                setOpen={setShowModal}
+                                titleText={'Submit Pesanan'}
+                                bodyElement={
+                                    (
+                                        <Flex direction="column" gap="2">
+                                            <Heading>
+                                                Total Pembayaran: <strong>{StringUtils.formatToRupiah(totalPrice)}</strong>
+                                            </Heading>
+                                            <Heading>
+                                                Pembayaran: <strong>88219128731 a/n Nama Rekening</strong> (BCA)
+                                            </Heading>
+                                            <Heading>
+                                                Bukti Pembayaran:
+                                            </Heading>
 
-                {
-                    date && (
-                        <Flex width={'full'} direction={'column'} marginBottom={'4'}>
-                            <FormLabel>
-                                Jam Reservasi
-                            </FormLabel>
-                            {
-                                schedules.length
-                                    ? (
-                                        <select
-                                            placeholder="Jam Reservasi"
-                                            value={schedule}
-                                            onChange={(e) => setSchedule(e.target.value)}
-                                            style={{
-                                                width: '100%',
-                                                padding: '8px',
-                                                border: '2px solid gray',
-                                                borderRadius: '6px',
-                                            }}>
+                                            <FileUpload.Root
+                                                onFileAccept={(e) => {
+                                                    setTransferProof(e.files[0])
+                                                }}
+                                                accept="image/*">
+                                                <FileUpload.HiddenInput />
+                                                <FileUpload.Trigger asChild>
+                                                    <Button variant="outline" size="sm">
+                                                        <LuFileImage /> Upload Images
+                                                    </Button>
+                                                </FileUpload.Trigger>
+                                                {/* <FileUploadList /> */}
+                                                {
+                                                    transferProof && (
+                                                        <FileUpload.Item
+                                                            w="auto"
+                                                            boxSize="20"
+                                                            p="2"
+                                                            file={transferProof}
+                                                            key={transferProof.name}
+                                                        >
+                                                            <FileUpload.ItemPreviewImage />
+                                                            <Float placement="top-end">
+                                                                <FileUpload.ItemDeleteTrigger boxSize="4" layerStyle="fill.solid">
+                                                                    <LuX />
+                                                                </FileUpload.ItemDeleteTrigger>
+                                                            </Float>
+                                                        </FileUpload.Item>
+                                                    )
+                                                }
+                                            </FileUpload.Root>
 
-                                            <option value="" selected disabled>Pilih Jam</option>
-                                            {
-                                                schedules.map((s) => (
-                                                    <option value={`${s.start_time}-${s.end_time}`} key={s.id}>{`${s.start_time} - ${s.end_time}`}</option>
-                                                ))
-                                            }
-                                        </select>
+                                        </Flex>
                                     )
-                                    : (<Empty />)
-                            }
-                        </Flex>
-                    )
-                }
-
-                {
-                    schedule && (
-                        <DialogSubmit
-                            open={showModal}
-                            setOpen={setShowModal}
-                            titleText={'Submit Reservasi'}
-                            bodyElement={
-                                (
-                                    <Heading>
-                                        Apakah anda yakin ingin melakukan reservasi{" "}
-                                        Layanan <strong>{service.toUpperCase()}</strong>{" "}
-                                        dengan <strong>{staffs.find((s) => s.id == staff).name}</strong>{" "}
-                                        pada tanggal <strong>{date}</strong> dan jam <strong>{schedule}</strong>
-                                    </Heading>
-                                )
-                            }
-                            triggerElement={
-                                (
-                                    <Button backgroundColor={'black'} color={'white'} _hover={{ color: 'red' }} size={'lg'} width={'full'} rounded={'xl'}>Booking Reservasi</Button>
-                                )
-                            }
-                            onSubmit={submitBookingReservation}
-                        />
+                                }
+                                triggerElement={
+                                    (
+                                        <Button 
+                                        onClick={() => setTransferProof(null)}
+                                        backgroundColor={'blue.500'} color={'white'} _hover={{ color: 'red' }} size={'lg'} width={'full'} rounded={'xl'}>Lanjutkan Pembayaran</Button>
+                                    )
+                                }
+                                onSubmit={submitCreateOrder}
+                            />
+                        </>
                     )
                 }
 

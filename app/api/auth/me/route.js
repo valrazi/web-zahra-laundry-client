@@ -21,7 +21,7 @@ export async function GET(req) {
 
         const { searchParams } = new URL(req.url);
         const [user] = await db.query(
-            "SELECT name, gender, whatsapp_number FROM users WHERE email = ? LIMIT 1",
+            "SELECT name, username, whatsapp_number, address FROM users WHERE username = ? LIMIT 1",
             [session.user.email]
         )
         return NextResponse.json({ success: true, user: user[0] });
@@ -51,14 +51,16 @@ export async function PUT(req) {
         const body = await req.json()
         const name = body.nama_lengkap
         const whatsappNumber = body.no_telepon
-        if(!name || !whatsappNumber) {
+        
+        const address = body.address
+        if(!name || !whatsappNumber || !address) {
             return NextResponse.json(
-                { success: false, message: "Nama Lengkap dan No Whatsapp wajib diisi!", },
+                { success: false, message: "Nama Lengkap, Alamat dan No Whatsapp wajib diisi!", },
                 { status: 400 }
             );
         }
         const [user] = await db.query(
-            "SELECT name, gender, whatsapp_number FROM users WHERE email = ? LIMIT 1",
+            "SELECT name, address, whatsapp_number FROM users WHERE username = ? LIMIT 1",
             [session.user.email]
         )
         if (user.length == 0) {
@@ -69,8 +71,8 @@ export async function PUT(req) {
         }
 
         await db.query(
-            "UPDATE users SET name = ?, whatsapp_number = ? WHERE email = ?",
-            [name, whatsappNumber, session.user.email]
+            "UPDATE users SET name = ?, whatsapp_number = ?, address = ? WHERE username = ?",
+            [name, whatsappNumber, address, session.user.email]
         )
         return NextResponse.json({ success: true, user: user[0] });
 

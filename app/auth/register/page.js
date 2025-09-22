@@ -1,5 +1,5 @@
 "use client"
-import { Box, VStack, Input, Button, Text, Span, Switch } from "@chakra-ui/react";
+import { Box, VStack, Input, Button, Text, Span, Switch, Heading } from "@chakra-ui/react";
 import {
   FormLabel,
 } from "@chakra-ui/form-control"
@@ -10,9 +10,9 @@ import axios from "axios";
 
 export default function RegisterPage() {
   const [nama, setNama] = useState(null);
-  const [jenisKelamin, setJenisKelamin] = useState(null);
+  const [alamat, setAlamat] = useState(null);
   const [noTelpon, setNoTelpon] = useState(null);
-  const [email, setEmail] = useState(null);
+  const [username, setUsername] = useState(null);
   const [password, setPassword] = useState(null);
   const [isExisting, setIsExisting] = useState(false);
   const [error, setError] = useState(null);
@@ -22,7 +22,7 @@ export default function RegisterPage() {
     e.preventDefault();
 
     // Example: check empty (replace this with your login logic)
-    if (!email || !password || !nama || !jenisKelamin || !noTelpon) {
+    if (!username || !password || !nama || !alamat || !noTelpon) {
       setError("Lengkapi form terlebih dahulu!");
       return;
     }
@@ -31,16 +31,17 @@ export default function RegisterPage() {
       setIsLoading(true)
       await axios.post(`/api/auth/register`, {
         name: nama,
-        email,
+        username,
         whatsapp_number: noTelpon,
         password,
-        gender: jenisKelamin,
-        existing_patient: isExisting
+        address: alamat
       })
       alert('Register akun berhasil!')
       router.push('/auth/login')
     } catch (error) {
-      setError(error)
+      // setError(error)
+      alert('Register akun gagal')
+      console.log(error);
     } finally {
       setIsLoading(false)
     }
@@ -48,10 +49,12 @@ export default function RegisterPage() {
 
   };
   return (
-    <Box color={'white'} as="form" onSubmit={handleSubmit} m={'auto'} width={'full'} display="flex" alignItems="center" justifyContent="center" flexDirection={'column'}>
-      <Box bg="transparent" p={8} mb={'3'} rounded="xl" shadow="xl" border={'1px solid gray'} borderColor={'gray'} w="full">
+    <Box color={'black'} as="form" onSubmit={handleSubmit} m={'auto'} width={'full'} display="flex" alignItems="center" justifyContent="center" flexDirection={'column'}>
+      <Box bg="white" p={8} mb={'3'} rounded="xl" shadow="xl" border={'1px solid gray'} borderColor={'gray'} w="full">
         <Box p={'6'} rounded={'lg'} display={'flex'} justifyContent={'center'} alignContent={'center'}>
-          <img src="/img/logo_large.png" style={{ width: '200px' }} />
+          <Heading fontWeight="bold" fontSize="24px" display="flex" gap="2">
+            <Text color="blue.400">Zahra</Text> Laundry
+          </Heading>
         </Box>
         <VStack spacing={8} width={'full'}>
           {error && <Text color="red.500">{error}</Text>}
@@ -68,24 +71,31 @@ export default function RegisterPage() {
             />
           </Box>
 
+          
           <Box width={'full'}>
-            <FormLabel>Jenis Kelamin</FormLabel>
-            <select
-              placeholder="Masukkan Jenis Kelamin"
-              value={jenisKelamin}
-              onChange={(e) => setJenisKelamin(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '8px',
-                border: '1px solid gray',
-                borderRadius: '6px',
-                backgroundColor: 'transparent',
-              }}>
+            <FormLabel>Username</FormLabel>
+            <Input
+              type="text"
+              placeholder="Masukkan username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              w="full"
+              border={'1px solid gray'}
+              p={'1'}
+            />
+          </Box>
 
-              <option value="" selected disabled style={{color: 'gray'}}>Masukkan Jenis Kelamin</option>
-              <option style={{color: 'black'}} value={'male'}>Laki - Laki</option>
-              <option style={{color: 'black'}} value={'female'}>Perempuan</option>
-            </select>
+          <Box width={'full'}>
+            <FormLabel>Alamat</FormLabel>
+            <Input
+              type="text"
+              placeholder="Masukkan alamat"
+              value={alamat}
+              onChange={(e) => setAlamat(e.target.value)}
+              w="full"
+              border={'1px solid gray'}
+              p={'1'}
+            />
           </Box>
 
           <Box width={'full'}>
@@ -101,18 +111,6 @@ export default function RegisterPage() {
             />
           </Box>
 
-          <Box width={'full'}>
-            <FormLabel>Email</FormLabel>
-            <Input
-              type="email"
-              placeholder="Masukkan email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              w="full"
-              border={'1px solid gray'}
-              p={'1'}
-            />
-          </Box>
 
           <Box width={'full'}>
             <FormLabel>Password</FormLabel>
@@ -127,34 +125,14 @@ export default function RegisterPage() {
             />
           </Box>
 
-          <Box width={'full'}>
-            <FormLabel>Status Pelanggan</FormLabel>
-            <Switch.Root
-              checked={isExisting}
-              onCheckedChange={(e) => setIsExisting(e.checked)}
-              colorPalette='red'
-            >
-              <Switch.HiddenInput />
-              <Switch.Control>
-                <Switch.Thumb />
-              </Switch.Control>
-              <Switch.Label>
-                {
-                  isExisting
-                  ? 'Pelanggan Lama'
-                  : 'Pelanggan Baru'
-                }
-              </Switch.Label>
-              <Switch.Label />
-            </Switch.Root>
-          </Box>
+          
 
         </VStack>
       </Box>
       <Box width={'full'} mb={'3'}>
-        <Text>Sudah memiliki akun ? <Span color={'red'}><Link href={'/auth/login-client'}>Login</Link></Span></Text>
+        <Text>Sudah memiliki akun ? <Span color={'blue.400'}><Link href={'/auth/login-client'}>Login</Link></Span></Text>
       </Box>
-      <Button loading={isLoading} backgroundColor={'white'} color={'black'} onClick={handleSubmit} w="full" rounded={'lg'}>
+      <Button loading={isLoading} backgroundColor={'blue.400'} color={'white'} onClick={handleSubmit} w="full" rounded={'lg'}>
         Register
       </Button>
     </Box>

@@ -1,6 +1,6 @@
 "use client";
 import FooterClient from "@/components/ui/atomics/FooterClient";
-import { Box, Flex, Heading } from "@chakra-ui/react";
+import { Box, Flex, Heading, Text } from "@chakra-ui/react";
 import { usePathname } from "next/navigation";
 
 export default function AuthLayout({ children }) {
@@ -17,11 +17,10 @@ export default function AuthLayout({ children }) {
         maxW="567px"       // constrain inner content
       >
         {/* Navbar */}
-        <Box as="nav" p={4} bg="gray.900">
-          <img src="/img/logo_large.png" style={{
-            width: '160px',
-            margin:'auto'
-          }}/>
+        <Box as="nav" p={4} bg="white" >
+          <Heading fontWeight="bold" fontSize="24px" display="flex" gap="2" mx="auto">
+            <Text color="blue.400">Zahra</Text> Laundry
+          </Heading>
         </Box>
 
         {/* Main content */}

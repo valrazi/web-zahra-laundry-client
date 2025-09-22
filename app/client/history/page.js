@@ -3,6 +3,7 @@
 import DialogSubmit from "@/components/ui/molecules/Dialog";
 import Empty from "@/components/ui/molecules/Empty";
 import Loading from "@/components/ui/molecules/Loading";
+import StringUtils from "@/utils/string";
 import { FormLabel } from "@chakra-ui/form-control";
 import { Badge, Box, Button, Card, Flex, Heading, Icon, Input, Stack, Text } from "@chakra-ui/react";
 import axios from "axios";
@@ -13,22 +14,20 @@ import { useEffect, useState } from "react";
 import { FaCalendarDays, FaClock } from "react-icons/fa6";
 
 export default function ClientHomepage() {
-    const today = dayjs().format("YYYY-MM-DD");
-
     const { data: session, status } = useSession();
     const router = useRouter();
-    const [reservations, setReservations] = useState([])
+    const [orders, setOrders] = useState([])
     const [loading, setLoading] = useState(false)
     const [showModal, setShowModal] = useState(false)
 
-    const fetchReservations = async () => {
+    const fetchOrders = async () => {
         try {
             setLoading(true)
-            const data = await axios.get(`/api/reservation`)
-            setReservations(data.data.reservations)
+            const data = await axios.get(`/api/orders`)
+            setOrders(data.data.orders)
         } catch (error) {
             console.log(error);
-            alert('GET reservation Failed')
+            alert('GET orders failed')
         } finally {
             setLoading(false)
         }
@@ -42,7 +41,7 @@ export default function ClientHomepage() {
             // Not logged in → redirect to login or wherever
             router.push("/auth/login-client");
         }
-        fetchReservations()
+        fetchOrders()
     }, [session, status, router]);
 
 
@@ -60,10 +59,10 @@ export default function ClientHomepage() {
             <Flex width={'full'} align={'center'} justify={'center'} direction={'column'}>
                 <Flex width={'full'} direction={'column'} marginBottom={'4'}>
                     {
-                        reservations.length
+                        orders.length
                             ? (
                                 <>
-                                    {reservations.map((r) => (
+                                    {orders.map((r) => (
                                         <Card.Root
                                             key={r.id}
                                             borderWidth="1px"
@@ -77,44 +76,52 @@ export default function ClientHomepage() {
                                                 <Flex justify="space-between" align="center">
                                                     <Box>
                                                         <Text fontSize="sm" color="gray.500">
-                                                            Layanan
+                                                            Order ID
                                                         </Text>
-                                                        <Heading size="md" fontWeight={'semibold'}>{r.service.toUpperCase()}</Heading>
+                                                        <Heading size="md" fontWeight={'semibold'}>{r.order_id}</Heading>
                                                     </Box>
                                                     <Badge
-                                                        backgroundColor={r.status === "booked" ? "green" : "red"}
-
-                                                        color={r.status === "booked" ? "white" : "white"}
+                                                        backgroundColor={
+                                                            r.order_status === "pending"
+                                                                ? "yellow.500"
+                                                                : r.order_status === "rejected"
+                                                                    ? "red.500"
+                                                                    : r.order_status === "accepted"
+                                                                        ? "blue.500"
+                                                                        : r.order_status.startsWith("progress-")
+                                                                            ? "orange.500"
+                                                                            : r.order_status === "completed"
+                                                                                ? "green.500"
+                                                                                : "gray.500"
+                                                        }
+                                                        color="white"
                                                         rounded="md"
                                                         px={2}
                                                         py={1}
                                                     >
-                                                        {r.status}
+                                                        {r.order_status}
                                                     </Badge>
+
                                                 </Flex>
+                                                <Box>
+                                                    <Text fontSize="sm" color="gray.500">
+                                                        Layanan
+                                                    </Text>
+                                                    <Heading size="md" fontWeight={'semibold'}>{r.order_services.toUpperCase()}</Heading>
+                                                </Box>
                                             </Card.Header>
 
                                             <Card.Body>
                                                 <Stack spacing={3}>
                                                     <Box>
                                                         <Text fontSize="sm" color="gray.500">
-                                                            Patient
+                                                            Total Pembayaran
                                                         </Text>
                                                         <Text fontWeight="bold">
-                                                            {r.patient_name} ({r.patient_whatsapp_number})
+                                                            {StringUtils.formatToRupiah(r.total_price)} ({r.total_weight_kg}kg)
                                                         </Text>
                                                     </Box>
 
-                                                    <Box>
-                                                        <Text fontSize="sm" color="gray.500">
-                                                            {
-                                                                r.service == 'injury'
-                                                                ? 'Dokter'
-                                                                : 'Terapis'
-                                                            }
-                                                        </Text>
-                                                        <Text fontWeight="semibold">{r.staff_name}</Text>
-                                                    </Box>
 
                                                     <Box>
                                                         <Flex align="center" gap={2}>
@@ -125,22 +132,12 @@ export default function ClientHomepage() {
                                                             </Icon>
 
                                                             <Text fontWeight="medium">
-                                                                {new Date(r.schedule_date).toLocaleDateString("id-ID", {
+                                                                {new Date(r.created_at).toLocaleDateString("id-ID", {
                                                                     weekday: "long",
                                                                     day: "numeric",
                                                                     month: "long",
                                                                     year: "numeric",
                                                                 })}
-                                                            </Text>
-                                                        </Flex>
-                                                        <Flex align="center" gap={2} mt={1}>
-
-                                                            <Icon color="gray.500" >
-                                                                <FaClock />
-                                                            </Icon>
-
-                                                            <Text>
-                                                                {r.start_time.slice(0, 5)} - {r.end_time.slice(0, 5)}
                                                             </Text>
                                                         </Flex>
                                                     </Box>

@@ -17,9 +17,11 @@ const handler = NextAuth({
 
                     const db = getDb();
                     const [rows] = await db.query(
-                        "SELECT * FROM users WHERE email = ? AND is_active = 1 AND role = ? LIMIT 1",
-                        [email, 'patient']
+                        "SELECT * FROM users WHERE username = ? AND role = ? LIMIT 1",
+                        [email, 'user']
                     );
+
+                    console.log({rows});
 
                     if (rows.length === 0) return null;
 
@@ -31,7 +33,7 @@ const handler = NextAuth({
                     return {
                         id: user.id,
                         name: user.name,
-                        email: user.email,
+                        email: user.username,
                         role: user.role,
                         gender: user.gender,
                         whatsapp_number: user.whatsapp_number,

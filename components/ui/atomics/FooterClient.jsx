@@ -31,7 +31,7 @@ export default function FooterClient() {
       as="footer"
       mt="auto"
       w="full"
-      bg="gray.900"
+      bg="white"
       justify="space-around"
       p={4}
       align="center"
@@ -49,8 +49,8 @@ export default function FooterClient() {
               direction="column"
               align="center"
               gap={2}
-              color={isActive ? "red.500" : "white"} // 👈 active page red
-              _hover={{ color: "red.500" }}
+              color={isActive ? "blue.500" : "black"} // 👈 active page red
+              _hover={{ color: "blue.500" }}
               transition="color 0.2s ease-in-out"
             >
               <Icon as={n.icon} boxSize="6" />

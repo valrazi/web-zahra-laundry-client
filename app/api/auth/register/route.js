@@ -6,9 +6,9 @@ import { getDb } from "@/lib/db";
 export async function POST(req) {
   try {
     const body = await req.json();
-    const { name, email, whatsapp_number, password, gender, existing_patient } = body;
+    const { name, username, whatsapp_number, password, address } = body;
 
-    if (!name || !email || !whatsapp_number || !password || !gender) {
+    if (!name || !username || !whatsapp_number || !password || !address) {
       return NextResponse.json(
         { success: false, message: "All fields are required" },
         { status: 400 }
@@ -18,10 +18,10 @@ export async function POST(req) {
     const db = getDb();
 
     // Check if email already exists
-    const [existing] = await db.query("SELECT id FROM users WHERE email = ?", [email]);
+    const [existing] = await db.query("SELECT id FROM users WHERE username = ?", [username]);
     if (existing.length > 0) {
       return NextResponse.json(
-        { success: false, message: "Email already registered" },
+        { success: false, message: "username already registered" },
         { status: 400 }
       );
     }
@@ -32,14 +32,14 @@ export async function POST(req) {
     // Insert new patient
     const [result] = await db.query(
       `INSERT INTO users 
-        (name, email, whatsapp_number, password, role, gender, is_active, existing_patient) 
-       VALUES (?, ?, ?, ?, 'patient', ?, true, ?)`,
-      [name, email, whatsapp_number, hashedPassword, gender, existing_patient ? 1 : 0]
+        (name, username, whatsapp_number, password, role, address) 
+       VALUES (?, ?, ?, ?, 'user', ?)`,
+      [name, username, whatsapp_number, hashedPassword, address]
     );
 
     return NextResponse.json({
       success: true,
-      message: "Patient registered successfully",
+      message: "User registered successfully",
       userId: result.insertId,
     }, {
         status: 200

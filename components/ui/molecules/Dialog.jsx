@@ -28,7 +28,7 @@ const DialogSubmit = ({open, setOpen, triggerElement, titleText, bodyElement, on
                 }
             </Dialog.Body>
             <Dialog.Footer>
-              <Button  backgroundColor={'black'} color={'white'} _hover={{ color: 'red' }} size={'lg'} width={'full'} rounded={'xl'} onClick={onSubmit}>Submit</Button>
+              <Button  backgroundColor={'blue.500'} color={'white'} _hover={{ color: 'red' }} size={'lg'} width={'full'} rounded={'xl'} onClick={onSubmit}>Submit</Button>
             </Dialog.Footer>
             <Dialog.CloseTrigger asChild>
               <CloseButton size="sm" />
