@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Button, Flex, Heading, Input, Text, VStack } from "@chakra-ui/react";
+import { Box, Button, Flex, Heading, Input, Span, Text, VStack } from "@chakra-ui/react";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -90,8 +90,14 @@ export default function ProfilePage() {
                 <VStack spacing={8} width={'full'} my={'4'}>
                     {error && <Text color="red.500">{error}</Text>}
                     <Box width={'full'}>
-                        <FormLabel>Nama Lengkap</FormLabel>
+                        <FormLabel>
+                            <Span _dark={{color:'black'}}>
+                                Nama Lengkap
+                            </Span>
+                        </FormLabel>
                         <Input
+                            _dark={{color:'black'}}
+                                    
                             type="text"
                             placeholder="Masukkan Nama Lengkap"
                             value={nama}
@@ -103,8 +109,13 @@ export default function ProfilePage() {
                     </Box>
 
                     <Box width={'full'}>
-                        <FormLabel>Username</FormLabel>
+                        <FormLabel>
+                            <Span _dark={{color:'black'}}>
+                                Username
+                            </Span>
+                        </FormLabel>
                         <Input
+                            _dark={{color:'black'}}
                             disabled
                             readOnly
                             type="text"
@@ -116,8 +127,13 @@ export default function ProfilePage() {
                     </Box>
 
                     <Box width={'full'}>
-                        <FormLabel>No Telepon</FormLabel>
+                        <FormLabel>
+                            <Span _dark={{color:'black'}}>
+                                No Telepon
+                            </Span>
+                        </FormLabel>
                         <Input
+                            _dark={{color:'black'}}
                             type="text"
                             placeholder="Masukkan No Telepon"
                             value={noTelpon}
@@ -129,7 +145,11 @@ export default function ProfilePage() {
                     </Box>
 
                     <Box width={'full'}>
-                        <FormLabel>Alamat</FormLabel>
+                         <FormLabel>
+                            <Span _dark={{color:'black'}}>
+                                Alamat
+                            </Span>
+                        </FormLabel>
                         <Input
                             type="text"
                             placeholder="Masukkan Alamat"
@@ -138,6 +158,7 @@ export default function ProfilePage() {
                             w="full"
                             border={'1px solid gray'}
                             p={'1'}
+                            _dark={{color:'black'}}
                         />
                     </Box>
 

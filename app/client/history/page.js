@@ -71,6 +71,7 @@ export default function ClientHomepage() {
                                             _hover={{ shadow: "xl", transform: "translateY(-2px)" }}
                                             transition="all 0.2s ease-in-out"
                                             my={'2'}
+                                            _dark={{backgroundColor:'transparent', color:'black'}}
                                         >
                                             <Card.Header pb={2}>
                                                 <Flex justify="space-between" align="center">

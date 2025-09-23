@@ -4,7 +4,7 @@ import DialogSubmit from "@/components/ui/molecules/Dialog";
 import Empty from "@/components/ui/molecules/Empty";
 import Loading from "@/components/ui/molecules/Loading";
 import { FormLabel } from "@chakra-ui/form-control";
-import { Button, FileUpload, Flex, Float, Heading, Input, Text } from "@chakra-ui/react";
+import { Button, FileUpload, Flex, Float, Heading, Input, Span, Text } from "@chakra-ui/react";
 import axios from "axios";
 import dayjs from "dayjs";
 import { useSession } from "next-auth/react";
@@ -84,17 +84,21 @@ export default function ClientHomepage() {
         <Flex direction={'column'} width={'full'}>
             <Loading show={loading} />
 
-            <Flex width={'full'} align={'center'} justify={'center'} direction={'column'}>
+            <Flex width={'full'} align={'center'} justify={'center'} direction={'column'} >
                 <Text fontSize={'12px'} color={'gray.500'}>
                     Form Pemesanan Laundry
                 </Text>
-                <Heading fontSize={'24px'} fontWeight={'semibold'}>
+                <Heading fontSize={'24px'} fontWeight={'semibold'} _dark={{color:'black'}}>
                     Buat Pesanan Anda
                 </Heading>
 
-                <Flex width={'full'} direction={'column'} marginBottom={'4'}>
-                    <FormLabel>Layanan</FormLabel>
+                <Flex width={'full'} direction={'column'} marginBottom={'4'}> 
+                    <FormLabel >
+                        <Span _dark={{color:'black'}}>Layanan</Span>
+                    </FormLabel>
                     <select
+                        
+                                    _dark={{color:'black', backgroundColor: 'white'}}
                         placeholder="Layanan"
                         value={service}
                         onChange={(e) => setService(e.target.value)}
@@ -117,7 +121,9 @@ export default function ClientHomepage() {
                         <>
                             <Flex width={'full'} direction={'column'} marginBottom={'4'}>
                                 <FormLabel>
+                                    <Span _dark={{color:'black'}}>
                                     Berat Baju (kg)
+                                    </Span>
                                 </FormLabel>
                                 <NumberInput.Root
                                     min="0"
@@ -127,6 +133,8 @@ export default function ClientHomepage() {
                                         setWeightKg(e.value)
                                         changeTotalPrice(e.value)
                                     }}
+                                    
+                                    _dark={{color:'white', backgroundColor: 'black'}}
                                     style={{
                                         width: '100%',
                                         padding: '2px',
@@ -141,13 +149,18 @@ export default function ClientHomepage() {
 
                             <Flex width={'full'} direction={'column'} marginBottom={'4'}>
                                 <FormLabel>
-                                    Catatan
+                                    <Span 
+                                    _dark={{color:'black',}}>
+                                        Catatan
+                                    </Span>
                                 </FormLabel>
                                 <Input
                                     value={note}
                                     onChange={(e) => {
                                         setNote(e.target.value)
                                     }}
+                                    
+                                    _dark={{color:'white', backgroundColor: 'black'}}
                                     style={{
                                         width: '100%',
                                         padding: '8px',
@@ -164,7 +177,8 @@ export default function ClientHomepage() {
                     totalPrice > 0 && (
                         <>
                             <Flex width={'full'} direction={'column'} marginBottom={'4'}>
-                                <Heading>
+                                <Heading 
+                                    _dark={{color:'black',}}>
                                     Total Harga: {StringUtils.formatToRupiah(totalPrice)}
                                 </Heading>
                             </Flex>
