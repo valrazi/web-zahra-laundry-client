@@ -130,7 +130,7 @@ export default function RegisterPage() {
         </VStack>
       </Box>
       <Box width={'full'} mb={'3'}>
-        <Text>Sudah memiliki akun ? <Span color={'blue.400'}><Link href={'/auth/login-client'}>Login</Link></Span></Text>
+        <Text>Sudah memiliki akun ? <Span color={'blue.400'}><Link href={'/auth/login'}>Login</Link></Span></Text>
       </Box>
       <Button loading={isLoading} backgroundColor={'blue.400'} color={'white'} onClick={handleSubmit} w="full" rounded={'lg'}>
         Register

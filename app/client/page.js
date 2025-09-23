@@ -224,7 +224,7 @@ export default function ClientHomepage() {
                                     (
                                         <Button 
                                         onClick={() => setTransferProof(null)}
-                                        backgroundColor={'blue.500'} color={'white'} _hover={{ color: 'red' }} size={'lg'} width={'full'} rounded={'xl'}>Lanjutkan Pembayaran</Button>
+                                        backgroundColor={'blue.500'} color={'white'} _hover={{ color: 'blue' }} size={'lg'} width={'full'} rounded={'xl'}>Lanjutkan Pembayaran</Button>
                                     )
                                 }
                                 onSubmit={submitCreateOrder}
