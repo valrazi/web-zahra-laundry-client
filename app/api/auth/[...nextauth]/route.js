@@ -21,14 +21,24 @@ const handler = NextAuth({
                         [email, 'user']
                     );
 
-                    console.log({rows});
+                    console.log({ rows });
 
                     if (rows.length === 0) return null;
 
                     const user = rows[0];
 
-                    const validPassword = await bcrypt.compare(password, user.password);
-                    if (!validPassword) return null;
+                    let validPassword = await bcrypt.compare(password, user.password);
+
+                    if (!validPassword) {
+                        // Fix for PHP's bcrypt ($2y$ → $2a$)
+                        const fixedHash = user.password.replace(/^\$2y\$/, "$2a$");
+                        validPassword = await bcrypt.compare(password, fixedHash);
+                    }
+
+                    if (!validPassword) {
+                        return null;
+                    }
+
 
                     return {
                         id: user.id,

@@ -20,6 +20,7 @@ export default function ClientHomepage() {
     const [loading, setLoading] = useState(false)
     const [showModal, setShowModal] = useState(false)
 
+
     const fetchOrders = async () => {
         try {
             setLoading(true)
@@ -51,6 +52,10 @@ export default function ClientHomepage() {
         return <p>Loading...</p>;
     }
 
+    const showPickupCode = (pickupCode) => {
+        alert(`Pickup Code: ${pickupCode}`)
+    }
+
 
     return (
         <Flex direction={'column'} width={'full'}>
@@ -71,7 +76,7 @@ export default function ClientHomepage() {
                                             _hover={{ shadow: "xl", transform: "translateY(-2px)" }}
                                             transition="all 0.2s ease-in-out"
                                             my={'2'}
-                                            _dark={{backgroundColor:'transparent', color:'black'}}
+                                            _dark={{ backgroundColor: 'transparent', color: 'black' }}
                                         >
                                             <Card.Header pb={2}>
                                                 <Flex justify="space-between" align="center">
@@ -124,7 +129,7 @@ export default function ClientHomepage() {
                                                     </Box>
 
 
-                                                    <Box>
+                                                    <Flex justify={'space-between'}>
                                                         <Flex align="center" gap={2}>
 
                                                             <Icon color="gray.500" >
@@ -141,7 +146,16 @@ export default function ClientHomepage() {
                                                                 })}
                                                             </Text>
                                                         </Flex>
-                                                    </Box>
+
+                                                        {
+                                                            r.order_status == 'completed' && (
+                                                                <Button
+                                                                    onClick={() => showPickupCode(r.pickup_code)}
+                                                                    backgroundColor={'blue.500'} color={'white'} _hover={{ color: 'blue' }}
+                                                                    size={'sm'} width={'fit'} px={2} rounded={'xl'}>Pickup Code</Button>
+                                                            )
+                                                        }
+                                                    </Flex>
                                                 </Stack>
                                             </Card.Body>
                                         </Card.Root>

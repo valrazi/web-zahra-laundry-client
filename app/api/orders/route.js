@@ -137,11 +137,16 @@ export async function POST(req) {
         // calculate total price
         const totalPrice = getTotalPrice(services, weight);
 
+        const pickupCode = Array.from({ length: 6 }, () =>
+            Math.random().toString(36).charAt(2).toUpperCase()
+        ).join('');
+
+
         // insert into orders
         await db.query(
             `INSERT INTO orders 
-       (order_id, customer_id, order_services, transfer_proof, notes, total_price, total_weight_kg) 
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+       (order_id, customer_id, order_services, transfer_proof, notes, total_price, total_weight_kg, pickup_code) 
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 orderId,
                 userId,
@@ -150,6 +155,7 @@ export async function POST(req) {
                 notes,
                 totalPrice,
                 weight,
+                pickupCode
             ]
         );
 

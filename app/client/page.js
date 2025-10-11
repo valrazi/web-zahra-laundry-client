@@ -69,7 +69,7 @@ export default function ClientHomepage() {
 
         if (!session) {
             // Not logged in → redirect to login or wherever
-            router.push("/auth/login-client");
+            router.push("/auth/login");
         }
     }, [session, status, router]);
 
@@ -112,7 +112,7 @@ export default function ClientHomepage() {
                         <option value="" selected disabled>Pilih Layanan</option>
                         <option value={'setrika'}>Setrika</option>
                         <option value={'cuci'}>Cuci</option>
-                        <option value={'express`'}>Express</option>
+                        <option value={'express'}>Express</option>
                     </select>
                 </Flex>
 

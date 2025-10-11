@@ -80,9 +80,9 @@ export default function LoginPage() {
 
         </VStack>
       </Box>
-      <Box width={'full'} mb={'3'}>
+      {/* <Box width={'full'} mb={'3'}>
         <Text>Belum memiliki akun ? <Span color={'blue.400'}><Link href={'/auth/register'}>Daftar</Link></Span></Text>
-      </Box>
+      </Box> */}
       <Button loading={isLoading} backgroundColor={'blue.400'} color={'white'} onClick={handleSubmit} w="full" rounded={'lg'}>
         Login
       </Button>
